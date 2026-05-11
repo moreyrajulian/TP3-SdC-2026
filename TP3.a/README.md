@@ -9,6 +9,11 @@
 ---
 
 # 1. Introducción General
+En este trabajo práctico se estudia el entorno UEFI y su funcionamiento como sistema moderno de arranque, reemplazando al antiguo BIOS. A lo largo del desarrollo se exploran conceptos relacionados con la interacción con el firmware, el manejo de memoria y variables de arranque, así como la ejecución de aplicaciones en un entorno pre-sistema operativo.
+
+Además, se realiza un análisis de seguridad orientado a comprender posibles vulnerabilidades y mecanismos utilizados por amenazas como los bootkits, junto con tareas de ingeniería inversa y análisis de binarios utilizando herramientas especializadas.
+
+Finalmente, el trabajo culmina con la ejecución de aplicaciones UEFI en hardware físico (bare metal), permitiendo observar el comportamiento real del firmware y las restricciones de seguridad presentes en los sistemas actuales, como Secure Boot.
 
 
 # 2. Organización de los Repositorios
@@ -70,12 +75,12 @@ Utilizamos este protocolo ya que nos encontramos en un escenario pre-SO, es deci
 Una vez generado el binario nativo en formato estándar PE/COFF, lo que buscamos es hacer el proceso inverso: analizar un archivo compilado. 
 Para ello realizamos algunos pasos:
 - Primero ejecutamos el comando `file aplicacion.efi` para leer los primeros bytes del archivo y así poder determinar su verdadero tipo analizando su estructura interna. A continuación confirmamos que el archivo ``aplicacion.efi`` es un ejecutable PE32+.
-![file](/TP3.a/img/file.png)
+![file](img/file.png)
 
 - Luego seguimos ejecutando el comando ``readelf -h aplicacion.efi`` que nos muestra las cabeceras del formato del archivo objeto, esto para poder verificar la arquitectura. Como observamos en la imagen el comando nos dice que el archivo ``aplicacion.efi`` no es un archivo ELF, esto ya que el comando se encarga de leer cabeceras de archivos en ese formato pero el archivo pasado utiliza el formato estándar PE/COFF. Entonces al intentar buscar y leer los magic bytes se encuentra con otra firma diferente a la de un archivo Linux.
-![readelf](/TP3.a/img/readelf.png)
+![readelf](img/readelf.png)
 Consideramos que si queremos ver las cabeceras del archivo ``.efi`` debemos utilizar el comando ``objdump`` que es la herramienta para leer binarios de múltiples formatos.
-![objdump](/TP3.a/img/objdump.png)
+![objdump](img/objdump.png)
 
 - Por último haremos uso de la herramienta Ghidra que es una plataforma de Ingeniería Inversa de Software, su función principal es realizar el **desensamblado** del código máquina a Assembler puro y la **descompilación** que trata de reconstruir un pseudocódigo de C a partir del Assembler obtenido. Esto es muy útil a la hora de analizar firmware sin tener el código fuente original.
 
@@ -87,13 +92,13 @@ Por ello es muy importante no confiar ciegamente en el pseudocodigo y crear algu
 
 A continuación veremos el pseudocódigo que nos otorga Ghidra, notaremos que no se observa los valores esperados ya que las versiones modernas de Ghidra realizan una eliminación del código muerto y no nos muestra el if comparando el hexa usado como variable pero que claramente ingresa e imprime el mensaje.
 
-![ghidra](/TP3.a/img/ghidra.png)
+![ghidra](img/ghidra.png)
 
 # 5. Ejecución en Hardware Físico (Bare Metal)
 
 Lo que haremos a continuación será trasladar el binario compilado a una computadora real sorteando las restricciones del Secure Boot. Para ello utilizaremos un pendrive como medio de arranque, se tuvo que destruir la tabla de particiones existentes del mismo y crear una única partición limpia formateada en **FAT32**, luego se creó la ruta de directorios ``/EFI/BOOT/`` y se copió la UEFI Shell renombrada como ``BOOTX64.EFI``:
 
-![pendrive](/TP3.a/img/pendrive.png)
+![pendrive](img/pendrive.png)
 
 Se utilizó una aplicación en C distinta a la que se utilizó en el anterior punto ya que fallaba a la hora de mostrar los mensajes por pantalla. Para ello se implementó un ciclo ``while(1)``, esto para impedir que el programa ejecute el ``return EFI_SUCCESS`` ya que este terminaba tán rapido que le devolvía el control a la UEFI Shell al instante y no permitía ver los mensajes.
 
@@ -105,7 +110,7 @@ Finalmente desde el menú de arranque se seleccionó el dispositivo USB. Al carg
 
 A continuación veremos el resultado:
 
-![baremetal](/TP3.a/img/baremetal.png)
+![baremetal](img/baremetal.png)
 
 
 
